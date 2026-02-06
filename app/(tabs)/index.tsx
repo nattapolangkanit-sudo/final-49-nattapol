@@ -8,57 +8,55 @@ import {
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-type Character = {
-  name: string;
-  role: string;
-  bounty: string;
-  devilFruit: string;
+type Game = {
+  title: string;
+  price: string;
+  detail: string;
 };
 
-export default function ListScreen() {
-  const [characters, setCharacters] = useState<Character[]>([]);
+export default function GameListScreen() {
+  const [games, setGames] = useState<Game[]>([]);
 
   useEffect(() => {
-    loadCharacters();
-  }, [characters]);
+    loadGames();
+  }, [games]);
 
-  async function loadCharacters() {
-    const data = await AsyncStorage.getItem("onepiece");
+  async function loadGames() {
+    const data = await AsyncStorage.getItem("games");
     if (data) {
-      setCharacters(JSON.parse(data));
+      setGames(JSON.parse(data));
     }
   }
 
-  async function removeCharacter(index: number) {
-    const newList = characters.filter((_, i) => i !== index);
-    setCharacters(newList);
-    await AsyncStorage.setItem("onepiece", JSON.stringify(newList));
+  async function removeGame(index: number) {
+    const newList = games.filter((_, i) => i !== index);
+    setGames(newList);
+    await AsyncStorage.setItem("games", JSON.stringify(newList));
   }
 
   return (
     <View style={styles.container}>
-      <Text style={styles.headerTitle}>รายชื่อตัวละคร One Piece ☠️</Text>
+      <Text style={styles.headerTitle}>🎮 รายชื่อเกมทั้งหมด</Text>
 
       <FlatList
-        data={characters}
+        data={games}
         keyExtractor={(_, i) => i.toString()}
         renderItem={({ item, index }) => (
           <View style={styles.card}>
             <View style={styles.cardTop}>
-              <Text style={styles.name}>{item.name}</Text>
-              <Text style={styles.bounty}>{item.bounty}</Text>
+              <Text style={styles.title}>{item.title}</Text>
+              <Text style={styles.price}>{item.price} บาท</Text>
             </View>
 
-            <Text style={styles.role}>{item.role}</Text>
-            <Text style={styles.devilFruit}>{item.devilFruit}</Text>
+            {item.detail ? <Text style={styles.detail}>{item.detail}</Text> : null}
 
-            <TouchableOpacity onPress={() => removeCharacter(index)}>
-              <Text style={styles.deleteText}>ลบตัวละคร</Text>
+            <TouchableOpacity onPress={() => removeGame(index)}>
+              <Text style={styles.deleteText}>ลบเกม</Text>
             </TouchableOpacity>
           </View>
         )}
         ListEmptyComponent={
-          <Text style={styles.empty}>ยังไม่มีตัวละคร 🏴‍☠️</Text>
+          <Text style={styles.empty}>ยังไม่มีเกมที่บันทึกไว้ 🎮</Text>
         }
         showsVerticalScrollIndicator={false}
       />
@@ -70,25 +68,25 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
-    backgroundColor: "#F5F7FB",
+    backgroundColor: "#0F172A", // dark theme
   },
 
   headerTitle: {
-    fontSize: 30,
+    fontSize: 28,
     fontWeight: "900",
-    color: "#1E3A8A",
+    color: "#FACC15", // neon yellow
     marginBottom: 18,
   },
 
   card: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#020617",
     padding: 20,
     borderRadius: 22,
     marginBottom: 16,
-    shadowColor: "#1E40AF",
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.12,
-    shadowRadius: 18,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.5,
+    shadowRadius: 16,
     elevation: 6,
   },
 
@@ -98,28 +96,21 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 
-  name: {
+  title: {
     fontSize: 18,
     fontWeight: "900",
-    color: "#2563EB",
+    color: "#38BDF8", // neon blue
   },
 
-  bounty: {
-    fontSize: 14,
-    fontWeight: "800",
-    color: "#64748B",
-  },
-
-  role: {
-    fontSize: 20,
+  price: {
+    fontSize: 16,
     fontWeight: "700",
-    color: "#0F172A",
-    marginTop: 8,
+    color: "#22C55E", // neon green
   },
 
-  devilFruit: {
-    color: "#475569",
-    marginTop: 6,
+  detail: {
+    color: "#E5E7EB",
+    marginTop: 8,
     lineHeight: 20,
   },
 

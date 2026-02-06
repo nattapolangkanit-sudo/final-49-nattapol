@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -6,111 +6,95 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
+  Alert,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export default function Home() {
-  const [name, setName] = useState("");
-  const [crew, setCrew] = useState("");
-  const [role, setRole] = useState("");
-  const [bounty, setBounty] = useState("");
-  const [devilFruit, setDevilFruit] = useState("");
-  const [characters, setCharacters] = useState<any[]>([]);
+  const [title, setTitle] = useState("");
+  const [price, setPrice] = useState("");
+  const [detail, setDetail] = useState("");
+  const [games, setGames] = useState<any[]>([]);
 
   useEffect(() => {
-    loadCharacters();
-  }, [characters]);
+    loadGames();
+  }, [games]);
 
-  async function loadCharacters() {
-    const data = await AsyncStorage.getItem("onepiece");
+  async function loadGames() {
+    const data = await AsyncStorage.getItem("games");
     if (data) {
-      setCharacters(JSON.parse(data));
+      setGames(JSON.parse(data));
     }
   }
 
-  async function addCharacter() {
-    const character = {
-      name,
-      crew,
-      role,
-      bounty,
-      devilFruit,
+  async function saveGames(list: any[]) {
+    await AsyncStorage.setItem("games", JSON.stringify(list));
+    setGames(list);
+  }
+
+  async function addGame() {
+    if (!title || !price) {
+      Alert.alert("แจ้งเตือน", "กรุณากรอกชื่อเกมและราคา");
+      return;
+    }
+
+    const newGame = {
+      id: Date.now().toString(),
+      title,
+      price,
+      detail,
     };
 
-    const newList = [...characters, character];
-    await AsyncStorage.setItem("onepiece", JSON.stringify(newList));
-    setCharacters(newList);
+    const newList = [...games, newGame];
+    await saveGames(newList);
 
-    setName("");
-    setCrew("");
-    setRole("");
-    setBounty("");
-    setDevilFruit("");
+    setTitle("");
+    setPrice("");
+    setDetail("");
   }
 
   return (
     <ScrollView style={styles.container}>
-      <Text style={styles.header}>One Piece Characters ☠️</Text>
+      <Text style={styles.header}>🎮 Add New Game</Text>
 
       <View style={styles.cardForm}>
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>ชื่อตัวละคร</Text>
+          <Text style={styles.label}>ชื่อเกม</Text>
           <TextInput
             style={styles.input}
-            value={name}
-            onChangeText={setName}
-            placeholder="เช่น Monkey D. Luffy"
-            placeholderTextColor="#9AA6B2"
+            value={title}
+            onChangeText={setTitle}
+            placeholder="เช่น Cyberpunk 2077"
+            placeholderTextColor="#9CA3AF"
           />
         </View>
 
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>กลุ่มโจรสลัด</Text>
+          <Text style={styles.label}>ราคา</Text>
           <TextInput
             style={styles.input}
-            value={crew}
-            onChangeText={setCrew}
-            placeholder="เช่น Straw Hat Pirates"
-            placeholderTextColor="#9AA6B2"
-          />
-        </View>
-
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>ตำแหน่ง</Text>
-          <TextInput
-            style={styles.input}
-            value={role}
-            onChangeText={setRole}
-            placeholder="เช่น กัปตัน"
-            placeholderTextColor="#9AA6B2"
-          />
-        </View>
-
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>ค่าหัว (Bounty)</Text>
-          <TextInput
-            style={styles.input}
-            value={bounty}
-            onChangeText={setBounty}
-            placeholder="เช่น 3,000,000,000"
+            value={price}
+            onChangeText={setPrice}
+            placeholder="เช่น 1290"
             keyboardType="numeric"
-            placeholderTextColor="#9AA6B2"
+            placeholderTextColor="#9CA3AF"
           />
         </View>
 
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>ผลปีศาจ</Text>
+          <Text style={styles.label}>รายละเอียดเกม</Text>
           <TextInput
-            style={styles.input}
-            value={devilFruit}
-            onChangeText={setDevilFruit}
-            placeholder="เช่น Gomu Gomu no Mi"
-            placeholderTextColor="#9AA6B2"
+            style={[styles.input, styles.textArea]}
+            value={detail}
+            onChangeText={setDetail}
+            placeholder="แนวเกม / แพลตฟอร์ม / หมายเหตุ"
+            multiline
+            placeholderTextColor="#9CA3AF"
           />
         </View>
 
-        <TouchableOpacity style={styles.saveButton} onPress={addCharacter}>
-          <Text style={styles.saveButtonText}>บันทึกตัวละคร</Text>
+        <TouchableOpacity style={styles.saveButton} onPress={addGame}>
+          <Text style={styles.saveButtonText}>บันทึกเกม</Text>
         </TouchableOpacity>
       </View>
     </ScrollView>
@@ -120,67 +104,72 @@ export default function Home() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F4F7FB",
+    backgroundColor: "#0F172A", // dark navy
     padding: 20,
   },
 
   header: {
-    fontSize: 32,
+    fontSize: 30,
     fontWeight: "900",
-    color: "#1E3A8A",
+    color: "#FACC15", // yellow
     marginBottom: 20,
     letterSpacing: 1,
   },
 
   cardForm: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#020617", // darker card
     borderRadius: 24,
     padding: 22,
-    shadowColor: "#1E3A8A",
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.15,
+    shadowOpacity: 0.6,
     shadowRadius: 20,
-    elevation: 8,
+    elevation: 10,
   },
 
   inputGroup: {
-    marginBottom: 16,
+    marginBottom: 18,
   },
 
   label: {
     fontSize: 13,
     fontWeight: "800",
-    color: "#2563EB",
+    color: "#38BDF8", // sky blue
     marginBottom: 6,
-    letterSpacing: 0.6,
+    letterSpacing: 0.5,
   },
 
   input: {
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#020617",
     borderWidth: 1.2,
-    borderColor: "#BFDBFE",
+    borderColor: "#334155",
     borderRadius: 14,
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 16,
-    color: "#1E293B",
+    color: "#E5E7EB",
+  },
+
+  textArea: {
+    height: 90,
+    textAlignVertical: "top",
   },
 
   saveButton: {
-    marginTop: 22,
-    backgroundColor: "#2563EB",
+    marginTop: 16,
+    backgroundColor: "#22C55E", // green
     paddingVertical: 18,
     borderRadius: 999,
     alignItems: "center",
-    shadowColor: "#2563EB",
+    shadowColor: "#22C55E",
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.4,
+    shadowOpacity: 0.5,
     shadowRadius: 16,
     elevation: 6,
   },
 
   saveButtonText: {
-    color: "#FFFFFF",
+    color: "#022C22",
     fontSize: 18,
     fontWeight: "900",
     letterSpacing: 1,
