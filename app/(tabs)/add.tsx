@@ -10,91 +10,91 @@ import {
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-export default function Home() {
-  const [coffeeName, setCoffeeName] = useState("");
-  const [coffeePrice, setCoffeePrice] = useState("");
-  const [coffeeDetail, setCoffeeDetail] = useState("");
-  const [coffees, setCoffees] = useState<any[]>([]);
+export default function CrabHome() {
+  const [crabName, setCrabName] = useState("");
+  const [crabPrice, setCrabPrice] = useState("");
+  const [crabDetail, setCrabDetail] = useState("");
+  const [crabs, setCrabs] = useState<any[]>([]);
 
   useEffect(() => {
-    loadCoffees();
-  }, [coffees]);
+    loadCrabs();
+  }, [crabs]);
 
-  async function loadCoffees() {
-    const data = await AsyncStorage.getItem("coffees");
+  async function loadCrabs() {
+    const data = await AsyncStorage.getItem("crabs");
     if (data) {
-      setCoffees(JSON.parse(data));
+      setCrabs(JSON.parse(data));
     }
   }
 
-  async function saveCoffees(list: any[]) {
-    await AsyncStorage.setItem("coffees", JSON.stringify(list));
-    setCoffees(list);
+  async function saveCrabs(list: any[]) {
+    await AsyncStorage.setItem("crabs", JSON.stringify(list));
+    setCrabs(list);
   }
 
-  async function addCoffee() {
-    if (!coffeeName || !coffeePrice) {
-      Alert.alert("แจ้งเตือน", "กรุณากรอกชื่อกาแฟและราคา");
+  async function addCrab() {
+    if (!crabName || !crabPrice) {
+      Alert.alert("แจ้งเตือน", "กรุณากรอกชื่อสายพันธุ์ปูและราคา");
       return;
     }
 
-    const newCoffee = {
+    const newCrab = {
       id: Date.now().toString(),
-      name: coffeeName,
-      price: coffeePrice,
-      detail: coffeeDetail,
+      name: crabName,
+      price: crabPrice,
+      detail: crabDetail,
     };
 
-    const newList = [...coffees, newCoffee];
-    await saveCoffees(newList);
+    const newList = [...crabs, newCrab];
+    await saveCrabs(newList);
 
-    setCoffeeName("");
-    setCoffeePrice("");
-    setCoffeeDetail("");
+    setCrabName("");
+    setCrabPrice("");
+    setCrabDetail("");
   }
 
   return (
     <ScrollView style={styles.container}>
-      <Text style={styles.header}>☕ Add New Coffee</Text>
+      <Text style={styles.header}>🦀 เพิ่มสายพันธุ์ปูใหม่</Text>
 
       <View style={styles.cardForm}>
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>ชื่อกาแฟ</Text>
+          <Text style={styles.label}>ชื่อสายพันธุ์ปู</Text>
           <TextInput
             style={styles.input}
-            value={coffeeName}
-            onChangeText={setCoffeeName}
-            placeholder="เช่น Americano"
-            placeholderTextColor="#9CA3AF"
+            value={crabName}
+            onChangeText={setCrabName}
+            placeholder="เช่น ปูม้า / ปูทะเล"
+            placeholderTextColor="#94A3B8"
           />
         </View>
 
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>ราคา (บาท)</Text>
+          <Text style={styles.label}>ราคา (บาท/กก.)</Text>
           <TextInput
             style={styles.input}
-            value={coffeePrice}
-            onChangeText={setCoffeePrice}
-            placeholder="เช่น 60"
+            value={crabPrice}
+            onChangeText={setCrabPrice}
+            placeholder="เช่น 450"
             keyboardType="numeric"
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor="#94A3B8"
           />
         </View>
 
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>รายละเอียดกาแฟ</Text>
+          <Text style={styles.label}>รายละเอียดสายพันธุ์</Text>
           <TextInput
             style={[styles.input, styles.textArea]}
-            value={coffeeDetail}
-            onChangeText={setCoffeeDetail}
-            placeholder="รสชาติ / ขนาดแก้ว / หมายเหตุ"
+            value={crabDetail}
+            onChangeText={setCrabDetail}
+            placeholder="แหล่งที่พบ / ขนาด / ลักษณะเด่น"
             multiline
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor="#94A3B8"
           />
         </View>
 
-        <TouchableOpacity style={styles.saveButton} onPress={addCoffee}>
-          <Text style={styles.saveButtonText}>บันทึกกาแฟ</Text>
+        <TouchableOpacity style={styles.saveButton} onPress={addCrab}>
+          <Text style={styles.saveButtonText}>บันทึกข้อมูลปู</Text>
         </TouchableOpacity>
       </View>
     </ScrollView>
@@ -104,71 +104,73 @@ export default function Home() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FAF7F2", // cream background
+    backgroundColor: "#E6F4F1", // soft sea background
     padding: 20,
   },
 
   header: {
     fontSize: 28,
     fontWeight: "800",
-    color: "#6F4E37", // coffee brown
+    color: "#0F766E", // deep teal
     marginBottom: 20,
     letterSpacing: 0.5,
   },
 
   cardForm: {
-    backgroundColor: "#FFFDF9",
-    borderRadius: 22,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 24,
     padding: 22,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    elevation: 4,
+    shadowColor: "#0F766E",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.15,
+    shadowRadius: 14,
+    elevation: 6,
+    borderWidth: 1,
+    borderColor: "#CFFAFE",
   },
 
   inputGroup: {
-    marginBottom: 16,
+    marginBottom: 18,
   },
 
   label: {
     fontSize: 13,
     fontWeight: "700",
-    color: "#8B6B4F",
+    color: "#134E4A",
     marginBottom: 6,
   },
 
   input: {
-    backgroundColor: "#FAF7F2",
+    backgroundColor: "#F0FDFA",
     borderWidth: 1,
-    borderColor: "#E6DED6",
-    borderRadius: 14,
+    borderColor: "#99F6E4",
+    borderRadius: 16,
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 16,
-    color: "#3F2E23",
+    color: "#134E4A",
   },
 
   textArea: {
-    height: 90,
+    height: 100,
     textAlignVertical: "top",
   },
 
   saveButton: {
-    marginTop: 18,
-    backgroundColor: "#C89B6D", // caramel
+    marginTop: 20,
+    backgroundColor: "#14B8A6", // ocean teal
     paddingVertical: 16,
     borderRadius: 999,
     alignItems: "center",
-    shadowColor: "#C89B6D",
+    shadowColor: "#14B8A6",
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.3,
+    shadowOpacity: 0.35,
     shadowRadius: 10,
-    elevation: 4,
+    elevation: 5,
   },
 
   saveButtonText: {
-    color: "#FFFDF9",
+    color: "#FFFFFF",
     fontSize: 17,
     fontWeight: "800",
     letterSpacing: 0.5,

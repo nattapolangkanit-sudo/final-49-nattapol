@@ -8,57 +8,59 @@ import {
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-type Coffee = {
+type Crab = {
   name: string;
   price: string;
   detail: string;
 };
 
-export default function CoffeeListScreen() {
-  const [coffees, setCoffees] = useState<Coffee[]>([]);
+export default function CrabListScreen() {
+  const [crabs, setCrabs] = useState<Crab[]>([]);
 
   useEffect(() => {
-    loadCoffees();
-  }, [coffees]);
+    loadCrabs();
+  }, [crabs]);
 
-  async function loadCoffees() {
-    const data = await AsyncStorage.getItem("coffees");
+  async function loadCrabs() {
+    const data = await AsyncStorage.getItem("crabs");
     if (data) {
-      setCoffees(JSON.parse(data));
+      setCrabs(JSON.parse(data));
     }
   }
 
-  async function removeCoffee(index: number) {
-    const newList = coffees.filter((_, i) => i !== index);
-    setCoffees(newList);
-    await AsyncStorage.setItem("coffees", JSON.stringify(newList));
+  async function removeCrab(index: number) {
+    const newList = crabs.filter((_, i) => i !== index);
+    setCrabs(newList);
+    await AsyncStorage.setItem("crabs", JSON.stringify(newList));
   }
 
   return (
     <View style={styles.container}>
-      <Text style={styles.headerTitle}>☕ รายการกาแฟ</Text>
+      <Text style={styles.headerTitle}>🦀 รายการสายพันธุ์ปู</Text>
 
       <FlatList
-        data={coffees}
+        data={crabs}
         keyExtractor={(_, i) => i.toString()}
         renderItem={({ item, index }) => (
           <View style={styles.card}>
             <View style={styles.cardTop}>
               <Text style={styles.name}>{item.name}</Text>
-              <Text style={styles.price}>{item.price} บาท</Text>
+              <Text style={styles.price}>{item.price} บาท/กก.</Text>
             </View>
 
             {item.detail ? (
               <Text style={styles.detail}>{item.detail}</Text>
             ) : null}
 
-            <TouchableOpacity onPress={() => removeCoffee(index)}>
-              <Text style={styles.deleteText}>ลบรายการ</Text>
+            <TouchableOpacity onPress={() => removeCrab(index)}>
+              <Text style={styles.deleteText}>ลบข้อมูล</Text>
             </TouchableOpacity>
           </View>
         )}
         ListEmptyComponent={
-          <Text style={styles.empty}>ยังไม่มีกาแฟที่บันทึกไว้ ☕</Text>
+          <Text style={styles.empty}>
+            ยังไม่มีข้อมูลสายพันธุ์ปูที่บันทึกไว้ 🦀
+          </Text>
         }
         showsVerticalScrollIndicator={false}
       />
@@ -70,26 +72,29 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
-    backgroundColor: "#FAF7F2", // cream
+    backgroundColor: "#E6F4F1", // sea background
   },
 
   headerTitle: {
     fontSize: 26,
     fontWeight: "800",
-    color: "#6F4E37", // coffee brown
-    marginBottom: 18,
+    color: "#0F766E", // deep ocean teal
+    marginBottom: 20,
+    letterSpacing: 0.5,
   },
 
   card: {
-    backgroundColor: "#FFFDF9",
-    padding: 20,
-    borderRadius: 22,
-    marginBottom: 16,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    elevation: 4,
+    backgroundColor: "#FFFFFF",
+    padding: 22,
+    borderRadius: 24,
+    marginBottom: 18,
+    shadowColor: "#0F766E",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.15,
+    shadowRadius: 14,
+    elevation: 6,
+    borderWidth: 1,
+    borderColor: "#CFFAFE",
   },
 
   cardTop: {
@@ -101,32 +106,32 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 18,
     fontWeight: "800",
-    color: "#3F2E23",
+    color: "#134E4A",
   },
 
   price: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#C89B6D", // caramel
+    color: "#14B8A6", // ocean teal
   },
 
   detail: {
-    color: "#6B5E55",
-    marginTop: 8,
-    lineHeight: 20,
+    color: "#475569",
+    marginTop: 10,
+    lineHeight: 22,
   },
 
   deleteText: {
-    color: "#B45309",
-    marginTop: 14,
+    color: "#DC2626",
+    marginTop: 16,
     fontWeight: "700",
     textAlign: "right",
   },
 
   empty: {
     textAlign: "center",
-    color: "#9A8C82",
-    marginTop: 60,
+    color: "#64748B",
+    marginTop: 80,
     fontSize: 16,
   },
 });
